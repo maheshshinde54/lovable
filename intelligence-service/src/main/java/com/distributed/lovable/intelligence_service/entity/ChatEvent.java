@@ -1,0 +1,43 @@
+package com.distributed.lovable.intelligence_service.entity;
+
+import com.distributed_lovable.common_lib.enums.ChatEventType;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+@Getter
+@Setter
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Entity
+@Table(name = "chat_events")
+public class ChatEvent {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false)
+    ChatMessage chatMessage;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    ChatEventType chatEventType;
+
+    @Column(nullable = false)
+    Integer sequenceOrder;
+
+    @Column(columnDefinition = "text")
+    String content;
+
+    String filePath; // NULL unless FILE_EDIT
+
+    @Column(columnDefinition = "text")
+    String metadata;
+
+
+}

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distributed Lovable — APIs, Call-Flow & Class-Method Mind Map</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tree-line {
+      position: relative;
+    }
+    .tree-line::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+    .tree-branch {
+      position: relative;
+    }
+    .tree-branch::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 16px;
+      height: 1px;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Distributed Lovable — Architecture Reference</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+          Module-by-module APIs, caller flow diagram, and an interactive Class &rarr; Method Mind Map.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">7 Maven Modules</span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">9 Implemented HTTP/Feign APIs</span>
+        <button onclick="exportExcel()" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          Export Excel (.xlsx)
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2" role="tablist">
+      <button id="tab-btn-apis" onclick="switchTab('apis')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+        1. Call-Flow Diagram &amp; All APIs
+      </button>
+      <button id="tab-btn-mindmap" onclick="switchTab('mindmap')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] transition">
+        2. Class &rarr; Method Mind Map
+      </button>
+    </nav>
+
+    <!-- TAB 1: CALL FLOW + APIS -->
+    <section id="tab-apis" class="space-y-6">
+
+      <!-- Visual Call Flow Diagram -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold">Where APIs Are Called From (End-to-End Call Flow)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Traces external clients, webhooks, API Gateway routing, internal Feign calls, and backing infrastructure.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border)]"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>Implemented</span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border)]"><span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>Partial / Mismatch</span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--border)]"><span class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>Not Yet Implemented</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[820px] grid grid-cols-12 gap-3 items-stretch text-xs">
+
+            <!-- Col 1: External Callers -->
+            <div class="col-span-3 flex flex-col justify-between gap-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] text-center">1. External Callers</div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="font-semibold text-[var(--primary)]">Frontend / Client App</div>
+                <div class="text-[var(--muted-foreground)]">Sends JWT in <code class="text-[var(--code-foreground)]">Authorization: Bearer</code></div>
+                <ul class="space-y-1 pt-1 text-[var(--foreground)]">
+                  <li>&bull; Signup / Login / Profile</li>
+                  <li>&bull; Billing &amp; Checkout / Portal</li>
+                  <li>&bull; Projects, Members, Files <em>(planned)</em></li>
+                  <li>&bull; AI Chat Stream <em>(planned)</em></li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--warning)]">Stripe Webhook Server</div>
+                <div class="text-[var(--muted-foreground)]">Sends <code class="text-[var(--code-foreground)]">Stripe-Signature</code> header</div>
+                <div>&rarr; <code class="text-[var(--code-foreground)]">POST /api/billing/webhooks/payment</code></div>
+              </div>
+            </div>
+
+            <!-- Col 2: Gateway + Infra -->
+            <div class="col-span-3 flex flex-col justify-between gap-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] text-center">2. Edge &amp; Platform</div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--primary)] space-y-1.5">
+                <div class="font-semibold">api-gateway</div>
+                <div class="text-[var(--muted-foreground)]">WebFlux Gateway + Eureka Client</div>
+                <div class="text-[var(--muted-foreground)]">Routes external traffic by service ID to downstream services</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold">discovery-service (:8761)</div>
+                <div class="text-[var(--muted-foreground)]">Eureka Server — called by gateway &amp; all microservices for registration/lookup</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold">config-service (:8888)</div>
+                <div class="text-[var(--muted-foreground)]">Config Server (Git) — pulled at startup by gateway, account, workspace</div>
+              </div>
+            </div>
+
+            <!-- Col 3: Domain Services -->
+            <div class="col-span-3 flex flex-col justify-between gap-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] text-center">3. Microservices (All use common-lib)</div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--success)] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">account-service</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--success)]">Active</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">AuthController, BillingController, internalAccountController</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--warning)] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">workspace-service</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--warning)]">Services Only</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">Calls <b>account-service</b> via <code class="text-[var(--code-foreground)]">AccountClient</code> (OpenFeign):</div>
+                <div>&bull; <code class="text-[var(--code-foreground)]">/internal/v1/users/by-email</code></div>
+                <div>&bull; <code class="text-[var(--code-foreground)]">/internal/v1/billing/current-plan</code></div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-dashed border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">intelligence-service</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)]">Skeleton</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">Will call <b>workspace-service</b> (files/access) &amp; <b>account-service</b> (limits)</div>
+              </div>
+            </div>
+
+            <!-- Col 4: External Backends -->
+            <div class="col-span-3 flex flex-col justify-between gap-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] text-center">4. Data &amp; External APIs</div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold">account-service Targets</div>
+                <div class="text-[var(--muted-foreground)]">&bull; PostgreSQL (users, plan, subscription)</div>
+                <div class="text-[var(--muted-foreground)]">&bull; Stripe API (Checkout &amp; Billing Portal)</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold">workspace-service Targets</div>
+                <div class="text-[var(--muted-foreground)]">&bull; PostgreSQL (project, project_members, project_file)</div>
+                <div class="text-[var(--muted-foreground)]">&bull; MinIO (project files &amp; starter templates)</div>
+                <div class="text-[var(--muted-foreground)]">&bull; Redis &amp; Kubernetes (configured for previews)</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold">intelligence-service Targets</div>
+                <div class="text-[var(--muted-foreground)]">&bull; OpenAI / Spring AI LLM API</div>
+                <div class="text-[var(--muted-foreground)]">&bull; PostgreSQL (chat sessions/messages)</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- API Tables by Module -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-semibold">Complete API Inventory by Module</h2>
+          <div class="flex flex-wrap gap-1.5 text-xs" id="api-filter-pills">
+            <button onclick="filterApis('ALL')" data-filter="ALL" class="api-pill px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
+            <button onclick="filterApis('account-service')" data-filter="account-service" class="api-pill px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">account-service</button>
+            <button onclick="filterApis('workspace-service')" data-filter="workspace-service" class="api-pill px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">workspace-service</button>
+            <button onclick="filterApis('intelligence-service')" data-filter="intelligence-service" class="api-pill px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">intelligence-service</button>
+            <button onclick="filterApis('platform')" data-filter="platform" class="api-pill px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">Gateway / Config / Discovery</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-xs uppercase">
+                <th class="py-2.5 pr-3">Module</th>
+                <th class="py-2.5 pr-3">Method</th>
+                <th class="py-2.5 pr-3">Endpoint Path</th>
+                <th class="py-2.5 pr-3">Handler / Client</th>
+                <th class="py-2.5 pr-3">Called From</th>
+                <th class="py-2.5">Status / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="api-table-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: MIND MAP -->
+    <section id="tab-mindmap" class="hidden space-y-5">
+
+      <!-- Controls -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <input id="mindmap-search" type="text" oninput="renderMindMap()" placeholder="Search class, method, record field, or annotation (e.g. createProject, Stripe, AuthUtil)..."
+            class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="mindmap-module-filter" onchange="renderMindMap()" class="px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="ALL">All Modules (7)</option>
+            <option value="common-lib">common-lib</option>
+            <option value="account-service">account-service</option>
+            <option value="workspace-service">workspace-service</option>
+            <option value="intelligence-service">intelligence-service</option>
+            <option value="api-gateway">api-gateway</option>
+            <option value="config-service">config-service</option>
+            <option value="discovery-service">discovery-service</option>
+          </select>
+          <button onclick="toggleAllNodes(true)" class="px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">Expand All</button>
+          <button onclick="toggleAllNodes(false)" class="px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">Collapse Classes</button>
+        </div>
+      </div>
+
+      <!-- Mind Map Root -->
+      <div id="mindmap-container" class="space-y-4"></div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- DATA: APIS ----------
+    const API_ROWS = [
+      // account-service
+      { module: 'account-service', method: 'POST', path: '/auth/signup', handler: 'AuthController.signup(SignupRequest)', caller: 'Frontend via API Gateway (permitAll)', status: 'implemented', note: 'Returns AuthResponse (JWT + UserProfileResponse)' },
+      { module: 'account-service', method: 'POST', path: '/auth/login', handler: 'AuthController.login(LoginRequest)', caller: 'Frontend via API Gateway (permitAll)', status: 'implemented', note: 'Authenticates via AuthenticationManager, returns JWT' },
+      { module: 'account-service', method: 'GET', path: '/auth/me', handler: 'AuthController.getProfile()', caller: 'Frontend via API Gateway', status: 'commented', note: 'Commented out in AuthController; UserService not shifted yet' },
+      { module: 'account-service', method: 'GET', path: '/api/billing/me/subscriptions', handler: 'BillingController.getMySubscription()', caller: 'Frontend via API Gateway (JWT)', status: 'implemented', note: 'Returns active/trialing/past-due SubscriptionResponse' },
+      { module: 'account-service', method: 'POST', path: '/api/billing/payments/checkout', handler: 'BillingController.createCheckoutResponse(CheckoutRequest)', caller: 'Frontend via API Gateway (JWT)', status: 'implemented', note: 'Calls Stripe Session.create(), returns CheckoutResponse URL' },
+      { module: 'account-service', method: 'POST', path: '/api/billing/payments/portal', handler: 'BillingController.openCustomerPortal()', caller: 'Frontend via API Gateway (JWT)', status: 'implemented', note: 'Opens Stripe Billing Portal session' },
+      { module: 'account-service', method: 'POST', path: '/api/billing/webhooks/payment', handler: 'BillingController.handlePaymentWebhooks(payload, Stripe-Signature)', caller: 'Stripe Webhook Server', status: 'warning', note: 'AccountSecurityConfig permits /webhooks/** while controller path is /api/billing/webhooks/payment' },
+      { module: 'account-service', method: 'GET', path: '/internal/v1/users/{id}', handler: 'internalAccountController.getUserById(id)', caller: 'Internal Microservices (Workspace / Intelligence)', status: 'implemented', note: 'Returns UserDto from UserRepository' },
+      { module: 'account-service', method: 'GET', path: '/internal/v1/users/by-email?email=', handler: 'internalAccountController.getUserByEmail(email)', caller: 'workspace-service (AccountClient)', status: 'warning', note: 'AccountClient sets path="/account"; ensure gateway/context path matches' },
+      { module: 'account-service', method: 'GET', path: '/internal/v1/billing/current-plan', handler: 'internalAccountController.getCurrentSubscribedPlan()', caller: 'workspace-service (AccountClient)', status: 'warning', note: 'AccountClient calls /account/internal/v1/billing/current-plan; forwards JWT' },
+
+      // workspace-service
+      { module: 'workspace-service', method: 'FEIGN', path: 'GET /account/internal/v1/users/by-email', handler: 'AccountClient.getUserByEmail(email)', caller: 'ProjectMemberServiceImp.inviteMember (planned replacement)', status: 'warning', note: 'Declared in AccountClient, not yet wired in ProjectMemberServiceImp (still calls userRepository)' },
+      { module: 'workspace-service', method: 'FEIGN', path: 'GET /account/internal/v1/billing/current-plan', handler: 'AccountClient.getCurrentSubscribedPlanByUser()', caller: 'ProjectServiceImpl.createProject (planned replacement)', status: 'warning', note: 'Declared in AccountClient, not yet wired in ProjectServiceImpl (still calls subscriptionService)' },
+      { module: 'workspace-service', method: 'PLANNED', path: 'Projects CRUD (/api/projects...)', handler: 'ProjectController (missing) -> ProjectService', caller: 'Frontend via API Gateway', status: 'missing', note: 'Service & Repo exist; Controller + @security bean missing' },
+      { module: 'workspace-service', method: 'PLANNED', path: 'Members CRUD (/api/projects/{id}/members...)', handler: 'ProjectMemberController (missing) -> ProjectMemberService', caller: 'Frontend via API Gateway', status: 'missing', note: 'Service & Repo exist; Controller + AccountClient wiring missing' },
+      { module: 'workspace-service', method: 'PLANNED', path: 'Files (/api/projects/{id}/files...)', handler: 'FileController (missing) -> ProjectFileService', caller: 'Frontend & intelligence-service', status: 'missing', note: 'Service & MinIO logic exist; Controller + MinioClient bean missing' },
+      { module: 'workspace-service', method: 'PLANNED', path: 'Previews / K8s Deploy', handler: 'PreviewController / DeploymentService (missing)', caller: 'Frontend via API Gateway', status: 'missing', note: 'Preview POJO, KubernetesConfig & RedisConfig exist; service/repo missing' },
+
+      // intelligence-service
+      { module: 'intelligence-service', method: 'PLANNED', path: 'AI Chat / Stream (/api/chat...)', handler: 'ChatController / AiGenerationService (missing)', caller: 'Frontend via API Gateway -> calls workspace-service & account-service', status: 'missing', note: 'Only IntelligenceServiceApplication skeleton exists; spring-ai-starter-model-openai in pom.xml' },
+
+      // platform
+      { module: 'platform', method: 'GATEWAY', path: '/** (Routes via Eureka + Config)', handler: 'ApiGatewayApplication (Spring Cloud Gateway WebFlux)', caller: 'External Clients -> Routes to account / workspace / intelligence', status: 'implemented', note: 'Config pulled from config-service (:8888)' },
+      { module: 'platform', method: 'CONFIG', path: 'GET /{app}/{profile}', handler: 'ConfigServiceApplication (@EnableConfigServer :8888)', caller: 'api-gateway, account-service, workspace-service at startup', status: 'implemented', note: 'Backed by GitHub repo lovable-config-server' },
+      { module: 'platform', method: 'EUREKA', path: '/eureka/*', handler: 'DiscoveryServiceApplication (@EnableEurekaServer :8761)', caller: 'api-gateway & all microservices', status: 'implemented', note: 'Service registry and discovery' },
+    ];
+
+    // ---------- DATA: MIND MAP ----------
+    const MIND_MAP = [
+      {
+        module: 'common-lib',
+        package: 'com.distributed_lovable.common_lib',
+        badge: 'Shared Library',
+        groups: [
+          {
+            layer: 'Security & AutoConfig',
+            classes: [
+              { name: 'AuthUtil', kind: 'Component', methods: ['generateAccessToken(UserDto)', 'verifyAccessToken(String)', 'getCurrentUserId()', 'getSecretKey() [private]'] },
+              { name: 'JwtAuthFilter', kind: 'OncePerRequestFilter', methods: ['doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain)'] },
+              { name: 'JwtUserPrincipal', kind: 'Record (UserDetails)', methods: ['userId()', 'userName()', 'password()', 'authorities()', 'getAuthorities()', 'getPassword()', 'getUsername()'] },
+              { name: 'SharedSecurityAutoConfiguration', kind: 'AutoConfiguration', methods: ['authUtil()', 'jwtAuthFilter(AuthUtil, HandlerExceptionResolver)'] },
+            ]
+          },
+          {
+            layer: 'Errors & Exception Handling',
+            classes: [
+              { name: 'GlobalExceptionHandler', kind: 'RestControllerAdvice', methods: ['handleBadRequest(BadRequestException)', 'handleResourceNotFoundException(ResourceNotFoundException)', 'handleInputValidationError(MethodArgumentNotValidException)', 'handleUserNotFound(UsernameNotFoundException)', 'handleAuthenticationError(AuthenticationException)', 'handleAccessDenied(AccessDeniedException)', 'handleJwtError(JwtException)', 'handleGeneralException(Exception)', 'handleStripeError(StripeException)'] },
+              { name: 'SharedExceptionAutoConfiguration', kind: 'AutoConfiguration', methods: ['globalExceptionHandler()'] },
+              { name: 'ApiError', kind: 'Record', methods: ['status()', 'message()', 'timestamp()', 'errors()', 'ApiError(HttpStatus, String)', 'ApiError(HttpStatus, String, List<ApiFiledError>)'] },
+              { name: 'ApiFiledError', kind: 'Record (package-private)', methods: ['field()', 'message()'] },
+              { name: 'BadRequestException', kind: 'RuntimeException', methods: ['getMessage()'] },
+              { name: 'ResourceNotFoundException', kind: 'RuntimeException', methods: ['getResourceName()', 'getResourceId()'] },
+            ]
+          },
+          {
+            layer: 'Shared DTOs & Enums',
+            classes: [
+              { name: 'UserDto', kind: 'Record', methods: ['id()', 'username()', 'name()'] },
+              { name: 'PlanDto', kind: 'Record', methods: ['id()', 'name()', 'maxProjects()', 'maxNoOfTokensPerDay()', 'unlimitedAi()', 'price()'] },
+              { name: 'ProjectRole', kind: 'Enum', methods: ['OWNER, EDITOR, VIEWER', 'getPermissions()'] },
+              { name: 'ProjectPermission', kind: 'Enum', methods: ['VIEW, EDIT, DELETE, MANAGE_MEMBERS, VIEW_MEMBERS', 'getValue()'] },
+              { name: 'SubscriptionStatus', kind: 'Enum', methods: ['ACTIVE, TRIALING, CANCELED, PAST_DUE, INCOMPLETE'] },
+              { name: 'ChatEventType', kind: 'Enum', methods: ['THOUGHT, MESSAGE, FILE_EDIT, TOOL_LOG'] },
+              { name: 'MessageRole', kind: 'Enum', methods: ['USER, ASSISTANT, SYSTEM, TOOL'] },
+              { name: 'PreviewStatus', kind: 'Enum', methods: ['CREATED, RUNNING, FAILED, TERMINATED'] },
+              { name: 'UserRole', kind: 'Enum', methods: ['USER, ADMIN'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'account-service',
+        package: 'com.distributed.lovable.account_service',
+        badge: 'Auth, Users & Stripe Billing',
+        groups: [
+          {
+            layer: 'Controllers',
+            classes: [
+              { name: 'AuthController', kind: 'RestController (/auth)', methods: ['signup(SignupRequest)', 'login(LoginRequest)', 'getProfile() [commented out]'] },
+              { name: 'BillingController', kind: 'RestController (/api/billing)', methods: ['getMySubscription()', 'createCheckoutResponse(CheckoutRequest)', 'openCustomerPortal()', 'handlePaymentWebhooks(String, String)'] },
+              { name: 'internalAccountController', kind: 'RestController (/internal/v1/)', methods: ['getUserById(Long)', 'getUserByEmail(String)', 'getCurrentSubscribedPlan()'] },
+            ]
+          },
+          {
+            layer: 'Services & Implementations',
+            classes: [
+              { name: 'AuthService / AuthServiceImpl', kind: 'Service', methods: ['signup(SignupRequest)', 'login(LoginRequest)'] },
+              { name: 'SubscriptionService / SubscriptionServiceImpl', kind: 'Service', methods: ['getCurrentSubscription()', 'activateSubscription(Long, Long, String, String)', 'updateSubscription(String, SubscriptionStatus, Instant, Instant, Boolean, Long)', 'cancelSubscription(String)', 'renewSubscriptionPeriod(String, Instant, Instant)', 'markSubscriptionPastDue(String)', 'getCurrentSubscribedPlanByUser()'] },
+              { name: 'PaymentProcessor / StripePaymentProcessor', kind: 'Service', methods: ['createCheckoutSessionUrl(CheckoutRequest)', 'openCustomerPortal()', 'handleWebhookEvent(String, StripeObject, Map)', 'handleCheckoutSessionCompleted [private]', 'handleCustomerSubscriptionUpdated [private]', 'handleCustomerSubscriptionDeleted [private]', 'handleInvoicePaid [private]', 'handleInvoicePaymentFailed [private]', 'mapStripeStatusToEnum [private]', 'resolvePlanId [private]', 'extractSubscriptionId [private]'] },
+            ]
+          },
+          {
+            layer: 'Repositories & Mappers',
+            classes: [
+              { name: 'UserRepository', kind: 'JpaRepository<User, Long>', methods: ['findByUserName(String)', 'findByUsernameIgnoreCase(String)'] },
+              { name: 'PlanRepository', kind: 'JpaRepository<Plan, Long>', methods: ['findByStripePriceId(String)'] },
+              { name: 'SubscriptionRepository', kind: 'JpaRepository<Subscription, Long>', methods: ['findByUserIdAndStatusIn(Long, Set)', 'existsByStripeSubscriptionId(String)', 'findByStripeSubscriptionId(String)'] },
+              { name: 'UserMapper', kind: 'MapStruct Mapper', methods: ['toEntity(SignupRequest)', 'toUserProfileResponse(User)', 'toUserDto(User)'] },
+              { name: 'SubscriptionMapper', kind: 'MapStruct Mapper', methods: ['toSubscriptionResponse(Subscription)', 'toPlanResponse(Plan)'] },
+            ]
+          },
+          {
+            layer: 'Config, Security, Entities & DTOs',
+            classes: [
+              { name: 'AccountServiceApplication', kind: 'SpringBootApplication', methods: ['main(String[])'] },
+              { name: 'PaymentConfig', kind: 'Configuration', methods: ['init() [@PostConstruct]'] },
+              { name: 'AccountSecurityConfig', kind: 'WebSecurity Config', methods: ['securityFilterChain(HttpSecurity)', 'passwordEncoder()', 'authenticationManager(AuthenticationConfiguration)'] },
+              { name: 'User', kind: 'Entity (users)', methods: ['id, email, userName, password, name, stripeCustomerId, createdAt, updatedAt, deletedAt', 'getAuthorities()', 'getUsername()'] },
+              { name: 'Plan', kind: 'Entity', methods: ['id, name, stripePriceId, maxTokensPerDay, maxPreviews, maxProjects, unlimitedAi, isActive'] },
+              { name: 'Subscription', kind: 'Entity', methods: ['id, user, plan, status, stripeSubscriptionId, currentPeriodStart, currentPeriodEnd, cancelAtPeriodEnd, createdAt, updatedAt'] },
+              { name: 'Auth DTOs (4 records)', kind: 'DTO Records', methods: ['AuthResponse(token, user)', 'LoginRequest(userName, password)', 'SignupRequest(userName, name, password)', 'UserProfileResponse(id, userName, name)'] },
+              { name: 'Subscription DTOs (6 records)', kind: 'DTO Records', methods: ['CheckoutRequest(planId)', 'CheckoutResponse(checkoutURL)', 'PlanLimitResponse(planName, maxTokenPerDay, maxProjects, unlimitedAi)', 'PortalResponse(portalUrl)', 'SubscriptionResponse(plan, status, currentPeriodEnd, tokenUsedThisCycle)', 'UsageTodayResponse(tokensUsed, tokensLimit, previewsRunning, previewsLimit)'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'workspace-service',
+        package: 'com.distributed.lovable.workspace_service',
+        badge: 'Projects, Members, Files & Previews',
+        groups: [
+          {
+            layer: 'Clients & Configurations',
+            classes: [
+              { name: 'WorkspaceServiceApplication', kind: '@EnableFeignClients', methods: ['main(String[])'] },
+              { name: 'AccountClient', kind: 'FeignClient (account-service)', methods: ['getUserByEmail(String)', 'getCurrentSubscribedPlanByUser()'] },
+              { name: 'CorsConfig', kind: 'Configuration', methods: ['corsConfigurer()'] },
+              { name: 'KubernetesConfig', kind: 'Configuration', methods: ['kubernetesClint() -> KubernetesClient'] },
+              { name: 'RedisConfig', kind: 'Configuration', methods: ['redisConnectionFactory()', 'redisTemplate(RedisConnectionFactory)'] },
+            ]
+          },
+          {
+            layer: 'Services & Implementations',
+            classes: [
+              { name: 'ProjectService / ProjectServiceImpl', kind: 'Service (has broken monolith refs)', methods: ['getUserProjects()', 'getUserProjectById(Long) [@PreAuthorize]', 'createProject(ProjectRequest)', 'updateProject(Long, ProjectRequest) [@PreAuthorize]', 'softDelete(Long)', 'getAccessibleProjectById(Long)'] },
+              { name: 'ProjectMemberService / ProjectMemberServiceImp', kind: 'Service (has broken monolith refs)', methods: ['getProjectMembers(Long, Long) [@PreAuthorize]', 'inviteMember(Long, InviteMemberRequest, Long) [@PreAuthorize]', 'updateMemberRole(Long, Long, UpdateMemberRoleRequest, Long) [@PreAuthorize]', 'removeProjectMember(Long, Long, Long) [@PreAuthorize]', 'getAccessibleProjectById(Long, Long)'] },
+              { name: 'ProjectFileService / ProjectFileServiceImpl', kind: 'Service (needs MinioClient bean)', methods: ['getFileTree(Long)', 'getFileContent(Long, String)', 'saveFile(Long, String, String)', 'determineContentType(String) [private]'] },
+              { name: 'ProjectTemplateService / ProjectTemplateServiceImpl', kind: 'Service (needs MinioClient bean)', methods: ['initializeProjectFromTemplate(Long)'] },
+            ]
+          },
+          {
+            layer: 'Repositories & Mappers',
+            classes: [
+              { name: 'ProjectRepository', kind: 'JpaRepository<Project, Long>', methods: ['findAllAccessibleProjectsByUser(Long)', 'findAllAccessibleProjectsById(Long, Long)', 'findAllAccessibleProjectsByIdWithRole(Long, Long)', 'ProjectWithRole { getProject(), getRole() }'] },
+              { name: 'ProjectMemberRepository', kind: 'JpaRepository<ProjectMember, ProjectMemberId>', methods: ['findByIdProjectId(Long)', 'findRoleByProjectIdAndUserId(Long, Long)', 'countProjectOwnedByUser(Long)'] },
+              { name: 'ProjectFileRepository', kind: 'JpaRepository<ProjectFile, Long>', methods: ['findByProjectIdAndPath(Long, String)', 'findByProjectId(Long)'] },
+              { name: 'ProjectMapper', kind: 'MapStruct Mapper', methods: ['toProjectResponse(Project)', 'toListOfProjects(List<Project>)', 'toProjectSummeryResponse(Project, ProjectRole)'] },
+              { name: 'ProjectMemberMapper', kind: 'MapStruct Mapper (broken User ref)', methods: ['toProjectMemberResponseFromOwner(User)', 'toProjectMemberResponseFromMember(ProjectMember)'] },
+              { name: 'ProjectFileMapper', kind: 'MapStruct Mapper', methods: ['toListOfFileNode(List<ProjectFile>)'] },
+            ]
+          },
+          {
+            layer: 'Entities & DTOs',
+            classes: [
+              { name: 'Project', kind: 'Entity', methods: ['id, name, isPublic, createdAt, updatedAt, deletedAt'] },
+              { name: 'ProjectMember & ProjectMemberId', kind: 'Entity + Embeddable ID', methods: ['id(projectId, userId), project, projectRole, invitedAt, acceptedAt'] },
+              { name: 'ProjectFile', kind: 'Entity', methods: ['id, project, path, minioObjectKey, createdAt, updatedAt'] },
+              { name: 'Preview', kind: 'POJO (no @Entity yet)', methods: ['id, project, namespace, podName, previewUrl, status, startedAt, terminatedAt, createdAt'] },
+              { name: 'Member DTOs (3 records)', kind: 'DTO Records', methods: ['InviteMemberRequest(userName, role)', 'MemberResponse(userId, userName, name, role, invitedAt)', 'UpdateMemberRoleRequest(role)'] },
+              { name: 'Project DTOs (6 records)', kind: 'DTO Records', methods: ['ProjectRequest(name)', 'ProjectResponse(id, name, createdAt, updatedAt)', 'ProjectSummeryResponse(id, name, createdAt, updatedAt, role)', 'FileTreeResponse(files)', 'FileNode(path, toString())', 'FileContentResponse(path, content)'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'intelligence-service',
+        package: 'com.distributed.lovable.intelligence_service',
+        badge: 'Skeleton (Spring AI + JPA)',
+        groups: [
+          {
+            layer: 'Application Entry',
+            classes: [
+              { name: 'IntelligenceServiceApplication', kind: 'SpringBootApplication', methods: ['main(String[])'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'api-gateway',
+        package: 'com.distributed.lovable.api_gateway',
+        badge: 'Spring Cloud Gateway WebFlux',
+        groups: [
+          {
+            layer: 'Application Entry',
+            classes: [
+              { name: 'ApiGatewayApplication', kind: 'SpringBootApplication', methods: ['main(String[])'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'config-service',
+        package: 'com.distributed.lovable.config_service',
+        badge: 'Spring Cloud Config Server (:8888)',
+        groups: [
+          {
+            layer: 'Application Entry',
+            classes: [
+              { name: 'ConfigServiceApplication', kind: '@EnableConfigServer', methods: ['main(String[])'] },
+            ]
+          }
+        ]
+      },
+      {
+        module: 'discovery-service',
+        package: 'com.distributed.lovable.discovery_service',
+        badge: 'Eureka Server (:8761)',
+        groups: [
+          {
+            layer: 'Application Entry',
+            classes: [
+              { name: 'DiscoveryServiceApplication', kind: '@EnableEurekaServer', methods: ['main(String[])'] },
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ---------- TAB SWITCHING ----------
+    function switchTab(tab) {
+      const apis = document.getElementById('tab-apis');
+      const mindmap = document.getElementById('tab-mindmap');
+      const btnApis = document.getElementById('tab-btn-apis');
+      const btnMind = document.getElementById('tab-btn-mindmap');
+      if (tab === 'apis') {
+        apis.classList.remove('hidden');
+        mindmap.classList.add('hidden');
+        btnApis.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        btnMind.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] transition';
+      } else {
+        mindmap.classList.remove('hidden');
+        apis.classList.add('hidden');
+        btnMind.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        btnApis.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] transition';
+      }
+    }
+
+    // ---------- API TABLE ----------
+    let currentApiFilter = 'ALL';
+    function filterApis(mod) {
+      currentApiFilter = mod;
+      document.querySelectorAll('.api-pill').forEach(btn => {
+        if (btn.dataset.filter === mod) {
+          btn.className = 'api-pill px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]';
+        } else {
+          btn.className = 'api-pill px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]';
+        }
+      });
+      renderApiTable();
+    }
+
+    function statusBadge(status) {
+      if (status === 'implemented') return '<span class="px-2 py-0.5 rounded text-xs font-medium border border-[var(--success)] text-[var(--success)]">Implemented</span>';
+      if (status === 'warning') return '<span class="px-2 py-0.5 rounded text-xs font-medium border border-[var(--warning)] text-[var(--warning)]">Needs Fix</span>';
+      if (status === 'commented') return '<span class="px-2 py-0.5 rounded text-xs font-medium border border-[var(--error)] text-[var(--error)]">Commented Out</span>';
+      return '<span class="px-2 py-0.5 rounded text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">Not Yet Shifted</span>';
+    }
+
+    function renderApiTable() {
+      const tbody = document.getElementById('api-table-body');
+      const rows = API_ROWS.filter(r => currentApiFilter === 'ALL' || r.module === currentApiFilter);
+      tbody.innerHTML = rows.map(r => `
+        <tr class="align-top">
+          <td class="py-2.5 pr-3 font-medium whitespace-nowrap">${r.module}</td>
+          <td class="py-2.5 pr-3"><code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-mono">${r.method}</code></td>
+          <td class="py-2.5 pr-3 font-mono text-xs">${r.path}</td>
+          <td class="py-2.5 pr-3 text-xs">${r.handler}</td>
+          <td class="py-2.5 pr-3 text-xs text-[var(--muted-foreground)]">${r.caller}</td>
+          <td class="py-2.5 text-xs space-y-1">
+            <div>${statusBadge(r.status)}</div>
+            <div class="text-[var(--muted-foreground)]">${r.note}</div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- MIND MAP ----------
+    let expandClasses = true;
+    function toggleAllNodes(expand) {
+      expandClasses = expand;
+      renderMindMap();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMindMap() {
+      const q = document.getElementById('mindmap-search').value.trim().toLowerCase();
+      const modFilter = document.getElementById('mindmap-module-filter').value;
+      const container = document.getElementById('mindmap-container');
+
+      const modules = MIND_MAP.filter(m => modFilter === 'ALL' || m.module === modFilter);
+      let html = '';
+
+      modules.forEach(m => {
+        const filteredGroups = m.groups.map(g => {
+          const classes = g.classes.filter(c => {
+            if (!q) return true;
+            return c.name.toLowerCase().includes(q)
+              || c.kind.toLowerCase().includes(q)
+              || g.layer.toLowerCase().includes(q)
+              || m.module.toLowerCase().includes(q)
+              || c.methods.some(fn => fn.toLowerCase().includes(q));
+          });
+          return { ...g, classes };
+        }).filter(g => g.classes.length > 0);
+
+        if (filteredGroups.length === 0) return;
+
+        html += `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <div>
+                <span class="text-base font-bold text-[var(--primary)]">${escapeHtml(m.module)}</span>
+                <span class="ml-2 text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(m.package)}</span>
+              </div>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]">${escapeHtml(m.badge)}</span>
+            </div>
+
+            <div class="pl-4 tree-line space-y-4">
+              ${filteredGroups.map(g => `
+                <div class="tree-branch space-y-2">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(g.layer)}</div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${g.classes.map(c => `
+                      <details ${(expandClasses || q) ? 'open' : ''} class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3">
+                        <summary class="cursor-pointer select-none flex items-center justify-between gap-2 font-medium text-xs sm:text-sm">
+                          <span class="font-semibold truncate">${escapeHtml(c.name)}</span>
+                          <span class="text-xs text-[var(--muted-foreground)] shrink-0">${escapeHtml(c.kind)}</span>
+                        </summary>
+                        <ul class="mt-2.5 pt-2 border-t border-[var(--border)] space-y-1 text-xs font-mono">
+                          ${c.methods.map(fn => `<li class="text-[var(--foreground)] break-words">&bull; ${escapeHtml(fn)}</li>`).join('')}
+                        </ul>
+                      </details>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `<div class="p-6 text-center text-sm text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-xl">No classes or methods match "${escapeHtml(q)}".</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    // ---------- ZERO-DEP MULTI-SHEET .XLSX EXPORTER ----------
+    function xmlEsc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function colRef(n) {
+      let s = '';
+      while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+      return s;
+    }
+    function makeSheetXml(headers, rows) {
+      const all = [headers, ...rows];
+      const widths = headers.map((_, ci) => {
+        const maxLen = Math.max(...all.map(r => String(r[ci] ?? '').length), 10);
+        return Math.min(Math.max(maxLen + 4, 14), 56);
+      });
+      let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' +
+        '<sheetData>';
+      all.forEach((row, ri) => {
+        const st = ri === 0 ? '1' : '2';
+        xml += `<row r="${ri + 1}">`;
+        row.forEach((val, ci) => {
+          xml += `<c r="${colRef(ci + 1)}${ri + 1}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${xmlEsc(val ?? '')}</t></is></c>`;
+        });
+        xml += '</row>';
+      });
+      return xml + '</sheetData></worksheet>';
+    }
+    function crc32(buf) {
+      let c = -1;
+      for (let i = 0; i < buf.length; i++) {
+        c ^= buf[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+      }
+      return (c ^ -1) >>> 0;
+    }
+    function buildZip(entries) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      entries.forEach(({ name, data }) => {
+        const nameBytes = enc.encode(name);
+        const body = typeof data === 'string' ? enc.encode(data) : data;
+        const crc = crc32(body);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, 0, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, body.length, true); lh.setUint32(22, body.length, true);
+        lh.setUint16(26, nameBytes.length, true);
+        parts.push(new Uint8Array(lh.buffer), nameBytes, body);
+
+        const cd = new DataView(new ArrayBuffer(46));
+        cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+        cd.setUint32(16, crc, true); cd.setUint32(20, body.length, true); cd.setUint32(24, body.length, true);
+        cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
+        central.push(new Uint8Array(cd.buffer), nameBytes);
+        offset += 30 + nameBytes.length + body.length;
+      });
+      const cdSize = central.reduce((a, b) => a + b.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, entries.length, true); eocd.setUint16(10, entries.length, true);
+      eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, new Uint8Array(eocd.buffer)], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+    function exportExcel() {
+      const sheets = [
+        {
+          name: 'All APIs & Call Flow',
+          headers: ['Module', 'Method / Type', 'Endpoint Path', 'Handler / Client', 'Called From', 'Status', 'Notes'],
+          rows: API_ROWS.map(r => [r.module, r.method, r.path, r.handler, r.caller, r.status, r.note])
+        },
+        ...MIND_MAP.map(m => ({
+          name: m.module.slice(0, 31),
+          headers: ['Module', 'Package', 'Layer', 'Class / Record / Enum', 'Kind', 'Methods / Fields'],
+          rows: m.groups.flatMap(g => g.classes.map(c => [m.module, m.package, g.layer, c.name, c.kind, c.methods.join('; ')]))
+        }))
+      ];
+      const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') +
+        '</Types>';
+      const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+      const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+        sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>';
+      const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('') +
+        `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9D9D9"/></left><right style="thin"><color rgb="FFD9D9D9"/></right><top style="thin"><color rgb="FFD9D9D9"/></top><bottom style="thin"><color rgb="FFD9D9D9"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>';
+      const entries = [
+        { name: '[Content_Types].xml', data: ct },
+        { name: '_rels/.rels', data: rels },
+        { name: 'xl/workbook.xml', data: wb },
+        { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+        { name: 'xl/styles.xml', data: styles },
+        ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i+1}.xml`, data: makeSheetXml(s.headers, s.rows) }))
+      ];
+      const blob = buildZip(entries);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'distributed-lovable-architecture.xlsx';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // Init
+    renderApiTable();
+    renderMindMap();
+  </script>
+</body>
+</html>

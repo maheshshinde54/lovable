@@ -1,0 +1,1183 @@
+{
+  "info": {
+    "_postman_id": "d157b0a1-8c34-4a92-b711-000000000002",
+    "name": "Distributed Lovable Microservices",
+    "description": "Ready-to-import Postman Collection (v2.1) aligned with the current project controllers, DTOs, and lovable-config-server-master.\n\nGateway & Service Routing:\n- API Gateway: http://localhost:8080\n  - /api/v1/account/**      -> StripPrefix=2 -> account-service:9050 (/account/**)\n  - /api/v1/workspace/**    -> StripPrefix=2 -> workspace-service:9020 (/workspace/**)\n  - /api/v1/intelligence/** -> StripPrefix=2 -> intelligence-service:9030 (/intelligence/**)\n- Config Server: http://localhost:8888\n- Eureka Discovery: http://localhost:8761\n\nQuick Start:\n1. Start infrastructure + config-service + discovery-service + api-gateway + account/workspace/intelligence services.\n2. Run `01. Account Service -> Auth -> Signup` (or `Login`). It automatically saves `{{token}}` and `{{userId}}`.\n3. All other endpoints inherit Bearer `{{token}}` automatically.\n4. Creating a project saves `{{projectId}}`; inviting a member saves `{{memberId}}`; deploying saves `{{previewUrl}}`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "accountDirectUrl",
+      "value": "http://localhost:9050/account",
+      "type": "string"
+    },
+    {
+      "key": "workspaceDirectUrl",
+      "value": "http://localhost:9020/workspace",
+      "type": "string"
+    },
+    {
+      "key": "intelligenceDirectUrl",
+      "value": "http://localhost:9030/intelligence",
+      "type": "string"
+    },
+    {
+      "key": "configBaseUrl",
+      "value": "http://localhost:8888",
+      "type": "string"
+    },
+    {
+      "key": "discoveryBaseUrl",
+      "value": "http://localhost:8761",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "test@example.com",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "password123",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "planId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "filePath",
+      "value": "src/App.jsx",
+      "type": "string"
+    },
+    {
+      "key": "projectPermission",
+      "value": "VIEW",
+      "type": "string"
+    },
+    {
+      "key": "previewUrl",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stripeSignature",
+      "value": "t=1700000000,v1=replace_with_stripe_cli_signature",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Account Service",
+      "description": "Routed via API Gateway (/api/v1/account/** -> StripPrefix=2 -> account-service :9050 context-path /account). Internal Feign APIs use {{accountDirectUrl}}.",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Signup",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const data = pm.response.json();",
+                      "    if (data.token) {",
+                      "        pm.collectionVariables.set('token', data.token);",
+                      "    }",
+                      "    const uid = data.user && (data.user.userId ?? data.user.id);",
+                      "    if (uid !== undefined && uid !== null) {",
+                      "        pm.collectionVariables.set('userId', String(uid));",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userName\": \"{{userEmail}}\",\n  \"name\": \"Test User\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "description": "AuthController.signup(SignupRequest). Public route. Constraints: userName (@Email @NotBlank), name (4-15 chars), password (4-15 chars). Auto-saves {{token}} and {{userId}} from AuthResponse(token, user.userId)."
+              }
+            },
+            {
+              "name": "Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const data = pm.response.json();",
+                      "    if (data.token) {",
+                      "        pm.collectionVariables.set('token', data.token);",
+                      "    }",
+                      "    const uid = data.user && (data.user.userId ?? data.user.id);",
+                      "    if (uid !== undefined && uid !== null) {",
+                      "        pm.collectionVariables.set('userId', String(uid));",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userName\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "AuthController.login(LoginRequest). Public route. Constraints: userName (@Email @NotBlank), password (4-15 chars). Auto-saves {{token}} and {{userId}}."
+              }
+            },
+            {
+              "name": "Get My Profile",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "AuthController.getProfile(). Returns UserProfileResponse(userId, name, userName) for the authenticated JWT user."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Billing & Subscriptions",
+          "item": [
+            {
+              "name": "Get My Subscription",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/billing/me/subscriptions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "billing",
+                    "me",
+                    "subscriptions"
+                  ]
+                },
+                "description": "BillingController.getMySubscription() -> /account/billing/me/subscriptions. Returns SubscriptionResponse(plan, status, currentPeriodEnd, tokenUsedThisCycle)."
+              }
+            },
+            {
+              "name": "Create Checkout Session",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"planId\": {{planId}}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/billing/payments/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "billing",
+                    "payments",
+                    "checkout"
+                  ]
+                },
+                "description": "BillingController.createCheckoutResponse(CheckoutRequest) -> /account/billing/payments/checkout. Returns CheckoutResponse(checkoutURL)."
+              }
+            },
+            {
+              "name": "Open Customer Portal",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/billing/payments/portal",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "billing",
+                    "payments",
+                    "portal"
+                  ]
+                },
+                "description": "BillingController.openCustomerPortal() -> /account/billing/payments/portal. Returns PortalResponse(portalUrl)."
+              }
+            },
+            {
+              "name": "Stripe Payment Webhook",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Stripe-Signature",
+                    "value": "{{stripeSignature}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"evt_test_webhook\",\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_123\",\n      \"object\": \"checkout.session\",\n      \"customer\": \"cus_test_123\",\n      \"subscription\": \"sub_test_123\",\n      \"metadata\": {\n        \"user_id\": \"1\",\n        \"plan_id\": \"1\"\n      }\n    }\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/account/billing/webhooks/payment",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "account",
+                    "billing",
+                    "webhooks",
+                    "payment"
+                  ]
+                },
+                "description": "BillingController.handlePaymentWebhooks() -> /account/billing/webhooks/payment. Note: api-gateway.yml permits /api/v1/account/webhooks/** and AccountSecurityConfig permits /webhooks/**, which does not currently match /billing/webhooks/payment."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Internal APIs (Direct :9050 / Feign)",
+          "description": "Exposed by internalAccountController under /account/internal/v1/. Currently protected by JWT auth (inherits collection Bearer token).",
+          "item": [
+            {
+              "name": "Get User By ID (Direct)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{accountDirectUrl}}/internal/v1/users/{{userId}}",
+                  "host": [
+                    "{{accountDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "internalAccountController.getUserById(id) -> UserDto."
+              }
+            },
+            {
+              "name": "Get User By Email (Direct / Feign)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{accountDirectUrl}}/internal/v1/users/by-email?email={{userEmail}}",
+                  "host": [
+                    "{{accountDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "users",
+                    "by-email"
+                  ],
+                  "query": [
+                    {
+                      "key": "email",
+                      "value": "{{userEmail}}"
+                    }
+                  ]
+                },
+                "description": "Matches AccountClient.getUserByEmail(email) -> Optional<UserDto>."
+              }
+            },
+            {
+              "name": "Get Current Subscribed Plan (Direct / Feign)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{accountDirectUrl}}/internal/v1/billing/current-plan",
+                  "host": [
+                    "{{accountDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "billing",
+                    "current-plan"
+                  ]
+                },
+                "description": "Matches AccountClient.getCurrentSubscribedPlanByUser() -> PlanDto."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Workspace Service",
+      "description": "Routed via API Gateway (/api/v1/workspace/** -> StripPrefix=2 -> workspace-service :9020 context-path /workspace). All endpoints require Bearer JWT.",
+      "item": [
+        {
+          "name": "Projects",
+          "item": [
+            {
+              "name": "Get User Projects",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects"
+                  ]
+                },
+                "description": "ProjectController.getProjects() -> List<ProjectSummeryResponse(id, name, createdAt, updatedAt, role)>."
+              }
+            },
+            {
+              "name": "Get Project By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}"
+                  ]
+                },
+                "description": "ProjectController.getUserProjectById(id) -> ProjectSummeryResponse."
+              }
+            },
+            {
+              "name": "Create Project",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200 || pm.response.code === 201) {",
+                      "    const data = pm.response.json();",
+                      "    if (data.id !== undefined && data.id !== null) {",
+                      "        pm.collectionVariables.set('projectId', String(data.id));",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"My Lovable App\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects"
+                  ]
+                },
+                "description": "ProjectController.createProject(ProjectRequest). Returns 201 Created with ProjectResponse(id, name, createdAt, updatedAt). Auto-saves {{projectId}}."
+              }
+            },
+            {
+              "name": "Update Project",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Updated App Name\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}"
+                  ]
+                },
+                "description": "ProjectController.updateProject(id, ProjectRequest) -> ProjectResponse."
+              }
+            },
+            {
+              "name": "Soft Delete Project",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}"
+                  ]
+                },
+                "description": "ProjectController.deleteProject(id) -> soft deletes project."
+              }
+            },
+            {
+              "name": "Deploy Project Preview",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    const data = pm.response.json();",
+                      "    if (data.previewUrl) {",
+                      "        pm.collectionVariables.set('previewUrl', data.previewUrl);",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/deploy",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "deploy"
+                  ]
+                },
+                "description": "ProjectController.deployProject(id) -> DeploymentService.deploy(id). Returns DeployResponse(previewUrl) and auto-saves {{previewUrl}}."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Project Members",
+          "item": [
+            {
+              "name": "Get Project Members",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "members"
+                  ]
+                },
+                "description": "ProjectMemberController.getProjectMembers(projectId) -> List<MemberResponse(userId, userName, name, projectRole, invitedAt)>."
+              }
+            },
+            {
+              "name": "Invite Member",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200 || pm.response.code === 201) {",
+                      "    const data = pm.response.json();",
+                      "    if (data.userId !== undefined && data.userId !== null) {",
+                      "        pm.collectionVariables.set('memberId', String(data.userId));",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userName\": \"teammate@example.com\",\n  \"role\": \"EDITOR\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "members"
+                  ]
+                },
+                "description": "ProjectMemberController.inviteMember(projectId, InviteMemberRequest). Valid roles (ProjectRole): OWNER, EDITOR, VIEWER. Returns 201 Created with MemberResponse. Auto-saves {{memberId}}."
+              }
+            },
+            {
+              "name": "Update Member Role",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"VIEWER\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/members/{{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "members",
+                    "{{memberId}}"
+                  ]
+                },
+                "description": "ProjectMemberController.updateMemberRole(projectId, memberId, UpdateMemberRoleRequest). Valid roles: OWNER, EDITOR, VIEWER."
+              }
+            },
+            {
+              "name": "Remove Project Member",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/members/{{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "members",
+                    "{{memberId}}"
+                  ]
+                },
+                "description": "ProjectMemberController.removeProjectMember(projectId, memberId). Returns 204 No Content."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Project Files",
+          "item": [
+            {
+              "name": "Get File Tree",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/files",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "files"
+                  ]
+                },
+                "description": "FileController.getFileTree(projectId) -> FileTreeDto."
+              }
+            },
+            {
+              "name": "Get File Content",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/workspace/projects/{{projectId}}/files/content?path={{filePath}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "workspace",
+                    "projects",
+                    "{{projectId}}",
+                    "files",
+                    "content"
+                  ],
+                  "query": [
+                    {
+                      "key": "path",
+                      "value": "{{filePath}}"
+                    }
+                  ]
+                },
+                "description": "FileController.getFile(projectId, path) -> raw String file content."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Internal APIs (Direct :9020 / Feign)",
+          "description": "Exposed by InternalWorkspaceController under /workspace/internal/v1/. Currently protected by JWT auth (inherits collection Bearer token).",
+          "item": [
+            {
+              "name": "Get File Tree (Direct / Feign)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{workspaceDirectUrl}}/internal/v1/projects/{{projectId}}/files/tree",
+                  "host": [
+                    "{{workspaceDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "projects",
+                    "{{projectId}}",
+                    "files",
+                    "tree"
+                  ]
+                },
+                "description": "InternalWorkspaceController.getFileTree(projectID) -> FileTreeDto. Note: controller uses @PathVariable Long projectID while route template is {projectId} (casing mismatch in Java code)."
+              }
+            },
+            {
+              "name": "Get File Content (Direct / Feign)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{workspaceDirectUrl}}/internal/v1/projects/{{projectId}}/files/content?path={{filePath}}",
+                  "host": [
+                    "{{workspaceDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "projects",
+                    "{{projectId}}",
+                    "files",
+                    "content"
+                  ],
+                  "query": [
+                    {
+                      "key": "path",
+                      "value": "{{filePath}}"
+                    }
+                  ]
+                },
+                "description": "InternalWorkspaceController.getFileContent(projectID, path) -> String. Note: controller uses @PathVariable Long projectID while route template is {projectId} (casing mismatch in Java code)."
+              }
+            },
+            {
+              "name": "Check Project Permission (Direct / Feign)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{workspaceDirectUrl}}/internal/v1/projects/{{projectId}}/permission/check?permission={{projectPermission}}",
+                  "host": [
+                    "{{workspaceDirectUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "v1",
+                    "projects",
+                    "{{projectId}}",
+                    "permission",
+                    "check"
+                  ],
+                  "query": [
+                    {
+                      "key": "permission",
+                      "value": "{{projectPermission}}"
+                    }
+                  ]
+                },
+                "description": "InternalWorkspaceController.checkProjectPermission(projectId, permission) -> boolean. Valid ProjectPermission enum values: VIEW, EDIT, DELETE, MANAGE_MEMBERS, VIEW_MEMBERS. Note: intelligence-service WorkspaceClient currently calls /permissions/check?permissions=... (plural)."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Intelligence Service",
+      "description": "Routed via API Gateway (/api/v1/intelligence/** -> StripPrefix=2 -> intelligence-service :9030 context-path /intelligence). All endpoints require Bearer JWT.",
+      "item": [
+        {
+          "name": "Chat & AI Generation",
+          "item": [
+            {
+              "name": "Stream AI Chat (SSE)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": {{projectId}},\n  \"message\": \"Create a landing page with Tailwind\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/intelligence/chat/stream",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "intelligence",
+                    "chat",
+                    "stream"
+                  ]
+                },
+                "description": "ChatController.streamChat(ChatRequest) -> Flux<ServerSentEvent<StreamResponse(text)>> producing text/event-stream."
+              }
+            },
+            {
+              "name": "Get Project Chat History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/intelligence/chat/projects/{{projectId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "intelligence",
+                    "chat",
+                    "projects",
+                    "{{projectId}}"
+                  ]
+                },
+                "description": "ChatController.getChatHistory(projectId) -> List<ChatResponse(id, role, events, content, tokensUsed, createdAt)>."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Platform & Infrastructure",
+      "description": "Config Server (:8888), Eureka Discovery (:8761), and Actuator Health checks on each service's exact port & context-path.",
+      "item": [
+        {
+          "name": "Config Service (:8888)",
+          "item": [
+            {
+              "name": "Config - application (shared)",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{configBaseUrl}}/application/default",
+                  "host": [
+                    "{{configBaseUrl}}"
+                  ],
+                  "path": [
+                    "application",
+                    "default"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Config - account-service",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{configBaseUrl}}/account-service/default",
+                  "host": [
+                    "{{configBaseUrl}}"
+                  ],
+                  "path": [
+                    "account-service",
+                    "default"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Config - workspace-service",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{configBaseUrl}}/workspace-service/default",
+                  "host": [
+                    "{{configBaseUrl}}"
+                  ],
+                  "path": [
+                    "workspace-service",
+                    "default"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Config - intelligence-service",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{configBaseUrl}}/intelligence-service/default",
+                  "host": [
+                    "{{configBaseUrl}}"
+                  ],
+                  "path": [
+                    "intelligence-service",
+                    "default"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Config - api-gateway",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{configBaseUrl}}/api-gateway/default",
+                  "host": [
+                    "{{configBaseUrl}}"
+                  ],
+                  "path": [
+                    "api-gateway",
+                    "default"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Discovery Service - Eureka (:8761)",
+          "item": [
+            {
+              "name": "List Registered Services",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{discoveryBaseUrl}}/eureka/apps",
+                  "host": [
+                    "{{discoveryBaseUrl}}"
+                  ],
+                  "path": [
+                    "eureka",
+                    "apps"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator Health (Exact Ports & Context Paths)",
+          "item": [
+            {
+              "name": "API Gateway Health (:8080)",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/actuator/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Account Service Health (:9050/account)",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{accountDirectUrl}}/actuator/health",
+                  "host": [
+                    "{{accountDirectUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Workspace Service Health (:9020/workspace)",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{workspaceDirectUrl}}/actuator/health",
+                  "host": [
+                    "{{workspaceDirectUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Intelligence Service Health (:9030/intelligence)",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{intelligenceDirectUrl}}/actuator/health",
+                  "host": [
+                    "{{intelligenceDirectUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
