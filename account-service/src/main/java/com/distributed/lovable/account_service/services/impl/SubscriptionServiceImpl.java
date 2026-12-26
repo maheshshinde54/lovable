@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Set;
 
 @Slf4j
@@ -78,23 +79,23 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             subscription.setStatus(status);
             hasSubscriptionUpdated = true;
         }
-        if (periodStart != null && periodStart != subscription.getCurrentPeriodStart()) {
+        if (periodStart != null && !Objects.equals(periodStart, subscription.getCurrentPeriodStart())) {
             subscription.setCurrentPeriodStart(periodStart);
             hasSubscriptionUpdated = true;
 
         }
-        if (periodEnd != null && periodEnd != subscription.getCurrentPeriodEnd()) {
+        if (periodEnd != null && !Objects.equals(periodEnd, subscription.getCurrentPeriodEnd())) {
             subscription.setCurrentPeriodEnd(periodEnd);
             hasSubscriptionUpdated = true;
 
         }
-        if (cancelAtPeriod != null && cancelAtPeriod != subscription.getCancelAtPeriodEnd()) {
+        if (cancelAtPeriod != null && !Objects.equals(cancelAtPeriod, subscription.getCancelAtPeriodEnd())) {
             subscription.setCancelAtPeriodEnd(cancelAtPeriod);
             hasSubscriptionUpdated = true;
 
         }
-        if (planId != null && planId.equals(subscription.getPlan()
-                                                        .getId())) {
+        if (planId != null && (subscription.getPlan() == null || !planId.equals(subscription.getPlan()
+                                                                                             .getId()))) {
             Plan plan = getPlan(planId);
             subscription.setPlan(plan);
             hasSubscriptionUpdated = true;

@@ -24,32 +24,34 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        try {
-            log.info("JwtAuthFilter.doFilterInternal incoming request {}", request.getRequestURI());
+        log.info("JwtAuthFilter.doFilterInternal incoming request {}", request.getRequestURI());
 
-            final String requestHearToken = request.getHeader("Authorization");
-            if (requestHearToken == null || !requestHearToken.startsWith("Bearer ")) {
-                log.debug("JwtAuthFilter.doFilterInternal missing or invalid Authorization header");
-                filterChain.doFilter(request, response);
-                return;
-            }
-
-            String jwtToken = requestHearToken.split("Bearer ")[1];
-
-            JwtUserPrincipal user = authUtil.verifyAccessToken(jwtToken);
-            if (user != null && SecurityContextHolder.getContext()
-                                                     .getAuthentication() == null) {
-                log.debug("JwtAuthFilter.doFilterInternal authenticated userId={}", user.userId());
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user, jwtToken, user.authorities());
-
-                SecurityContextHolder.getContext()
-                                     .setAuthentication(authenticationToken);
-            }
+        final String requestHearToken = request.getHeader("Authorization");
+        if (requestHearToken == null || !requestHearToken.startsWith("Bearer ")) {
+            log.debug("JwtAuthFilter.doFilterInternal missing or invalid Authorization header");
             filterChain.doFilter(request, response);
+            return;
+        }
+
+        String jwtToken = requestHearToken.substring(7);
+
+        JwtUserPrincipal user;
+        try {
+            user = authUtil.verifyAccessToken(jwtToken);
         } catch (Exception e) {
             log.warn("JwtAuthFilter.doFilterInternal caught exception: {}", e.getMessage());
             handlerExceptionResolver.resolveException(request, response, null, e);
+            return;
         }
 
+        if (user != null && SecurityContextHolder.getContext()
+                                                 .getAuthentication() == null) {
+            log.debug("JwtAuthFilter.doFilterInternal authenticated userId={}", user.userId());
+            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user, jwtToken, user.authorities());
+
+            SecurityContextHolder.getContext()
+                                 .setAuthentication(authenticationToken);
+        }
+        filterChain.doFilter(request, response);
     }
 }
