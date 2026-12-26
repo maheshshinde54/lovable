@@ -11,10 +11,9 @@ spring:
 
 stripe:
   api:
-    secret:
+    secret: ${STRIPE_API_KEY}
   webhook:
-    secret:
-
+    secret: ${STRIPE_WEBHOOK_SECRET}
 ---
 
 spring:
