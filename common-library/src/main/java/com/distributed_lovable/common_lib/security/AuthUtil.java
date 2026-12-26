@@ -48,12 +48,12 @@ public class AuthUtil {
                             .getPayload();
 
         Long userId = claims.get("userId", Long.class);
-        String name = claims.get("name",String.class);
+        String name = claims.get("name", String.class);
 
         String username = claims.getSubject();
         log.debug("AuthUtil.verifyAccessToken extracted userId={} username={}", userId, username);
 
-        return new JwtUserPrincipal(userId,name, username, null, new ArrayList<>());
+        return new JwtUserPrincipal(userId, name, username, null, new ArrayList<>());
     }
 
     public Long getCurrentUserId() {

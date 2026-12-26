@@ -6,7 +6,7 @@ app:
     public-routes:
       - "/api/v1/account/auth/login"
       - "/api/v1/account/auth/signup"
-      - "/api/v1/account/webhooks/**"
+      - "/api/v1/account/billing/webhooks/**"
       - "/api/v1/workspace/public/**"
 
 spring:
@@ -20,8 +20,8 @@ spring:
             - Path=/api/v1/account/**
           filters:
             - StripPrefix=2
-            
-         # Workspace Service (context-path: /workspace)
+
+        # Workspace Service (context-path: /workspace)
         - id: workspace-service
           uri: ${WORKSPACE_SERVICE_URI:lb://workspace-service}
           predicates:

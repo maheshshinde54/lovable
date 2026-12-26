@@ -58,7 +58,7 @@ public class StripePaymentProcessor implements PaymentProcessor {
                                                                                                                                                                                .build())
                                                                                                                .build())
                                         .setSuccessUrl(frontEndUrl + "/success.html?session_id={CHECKOUT_SESSION_ID}")
-                                        .setCancelUrl(frontEndUrl + "/cancle.html")
+                                        .setCancelUrl(frontEndUrl + "/cancel.html")
                                         .putMetadata("user_id", userId.toString())
                                         .putMetadata("plan_id", plan.getId()
                                                                     .toString());

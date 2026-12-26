@@ -2,6 +2,7 @@ package com.distributed.lovable.intelligence_service.llm.tools;
 
 import com.distributed.lovable.intelligence_service.entity.ChatEvent;
 import com.distributed.lovable.intelligence_service.entity.ChatMessage;
+import com.distributed_lovable.common_lib.enums.ChatEventStatus;
 import com.distributed_lovable.common_lib.enums.ChatEventType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -55,6 +56,7 @@ public class LlmResponseParser {
             Map<String, String> attrMap = extractAttributes(attributes);
 
             ChatEvent.ChatEventBuilder builder = ChatEvent.builder()
+                    .status(ChatEventStatus.CONFIRMED)
                                                           .chatMessage(parentMessage)
                                                           .content(content) // This is your Markdown content
                                                           .sequenceOrder(orderCounter++);
@@ -63,6 +65,7 @@ public class LlmResponseParser {
                 case "message" -> builder.chatEventType(ChatEventType.MESSAGE);
                 case "file" -> {
                     builder.chatEventType(ChatEventType.FILE_EDIT);
+                    builder.status(ChatEventStatus.PENDING);
                     builder.filePath(attrMap.get("path")); // Required for files
 //                    builder.content(null);
                 }

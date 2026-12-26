@@ -12,8 +12,8 @@ spring:
   ai:
     model.chat: openai
     openai:
-      api-key:
-      base-url: https://openrouter.ai/api
+      api-key: ${OPENROUTER_API_KEY:}
+      base-url: https://openrouter.ai/api/v1
       chat:
         options:
           model: google/gemini-3-flash-preview
@@ -33,9 +33,10 @@ spring:
     username: intelligence_user
     password: ${DB_PASSWORD}
 
-ai:
+  ai:
     openai:
-      api-key: ${AI_API_KEY}
-    chat:
+      api-key: ${OPENROUTER_API_KEY}
+      base-url: https://openrouter.ai/api/v1
+      chat:
         options:
           model: google/gemini-3-flash-preview

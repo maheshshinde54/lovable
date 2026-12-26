@@ -19,7 +19,7 @@ public interface WorkspaceClient {
     @GetMapping("/internal/v1/projects/{projectId}/permissions/check")
     boolean checkPermissions(
             @PathVariable("projectId") Long projectId,
-            @RequestParam("permissions")ProjectPermission permission
-            );
+            @RequestParam("permissions") ProjectPermission permission
+    );
 
 }

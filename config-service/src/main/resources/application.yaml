@@ -6,7 +6,7 @@ spring:
     config.server.git:
       uri: https://github.com/maheshshinde54/lovable-config-server
       username: maheshshinde54
-      password:
+      password: ${GIT_HUB_PASSWORD}
       default-label: main
 
 server.port: 8888

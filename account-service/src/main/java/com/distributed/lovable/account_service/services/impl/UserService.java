@@ -22,7 +22,6 @@ public class UserService implements UserDetailsService {
     private final UserMapper userMapper;
 
 
-
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUserName(username)

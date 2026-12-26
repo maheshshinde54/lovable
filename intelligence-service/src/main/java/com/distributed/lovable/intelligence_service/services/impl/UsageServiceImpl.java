@@ -3,11 +3,9 @@ package com.distributed.lovable.intelligence_service.services.impl;
 import com.distributed.lovable.intelligence_service.client.AccountClient;
 import com.distributed.lovable.intelligence_service.entity.UsageLog;
 import com.distributed.lovable.intelligence_service.repository.UsageLogRepository;
-
 import com.distributed.lovable.intelligence_service.services.UsageService;
 import com.distributed_lovable.common_lib.dto.PlanDto;
 import com.distributed_lovable.common_lib.security.AuthUtil;
-import com.stripe.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -42,18 +40,19 @@ public class UsageServiceImpl implements UsageService {
 
         Long userId = authUtil.getCurrentUserId();
         PlanDto plan = accountClient.getCurrentSubscribedPlanByUser();
-
-
+        if (plan == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No active subscription plan found");
+        }
 
         LocalDate today = LocalDate.now();
 
         UsageLog todayLog = usageLogRepository.findByUserIdAndDate(userId, today)
                                               .orElseGet(() -> createNewDailyLog(userId, today));
 
-        if (plan.unlimitedAi()) return;
+        if (Boolean.TRUE.equals(plan.unlimitedAi())) return;
 
-        int currentUsage = todayLog.getTokensUsed();
-        int limit = plan.maxTokensPerDay();
+        int currentUsage = todayLog.getTokensUsed() != null ? todayLog.getTokensUsed() : 0;
+        int limit = plan.maxTokensPerDay() != null ? plan.maxTokensPerDay() : 0;
         if (currentUsage >= limit) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Daily limit reached, upgrade now");
         }
